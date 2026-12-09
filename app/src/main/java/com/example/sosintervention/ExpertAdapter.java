@@ -16,6 +16,8 @@ import androidx.annotation.Nullable;
 import java.util.List;
 
 // 1 محوّل مخصص لعرض عناصر قائمة الخبراء داخل ListView
+// 0) هذا الكلاس مسؤول عن عرض كل خبير في سطر من القائمة
+// 1) يرث من ArrayAdapter كما يطلب الأستاذ
 public class ExpertAdapter extends ArrayAdapter<Expert> {
 
     private final LayoutInflater inflater;
