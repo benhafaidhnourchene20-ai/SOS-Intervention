@@ -1,60 +1,90 @@
 package com.example.sosintervention;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.CheckBox;
+import android.widget.ListView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
 
+// 1 النشاط الرئيسي لعرض قائمة الخبراء والفلترة
 public class MainActivity extends AppCompatActivity {
 
-    // 1) القائمة الكاملة للخبراء في الذاكرة
-    private ArrayList<Expert> listeExperts = new ArrayList<>();
+    // 2 قائمة جميع الخبراء والقائمة المعروضة حالياً
+    private final ArrayList<Expert> listeExperts = new ArrayList<>();
+    private final ArrayList<Expert> listeAffichee = new ArrayList<>();
 
-    // 2) دالة تعبئة القائمة بـ 12 خبيرا
-    private void chargerExperts() {
-        listeExperts.add(new Expert("Ahmed Ben Salah", "Plombier", 40, "+21620111222",
-                "ahmed.plombier@sos.tn", 36.8065, 10.1815, true, android.R.drawable.ic_menu_manage));
-        listeExperts.add(new Expert("Slim Trabelsi", "Serrurier", 65, "+21620222333",
-                "slim.serrurier@sos.tn", 36.8190, 10.1658, false, android.R.drawable.ic_lock_lock));
-        listeExperts.add(new Expert("Mohamed Gharbi", "Electricien", 45, "+21620333444",
-                "mohamed.elec@sos.tn", 36.7948, 10.1432, true, android.R.drawable.ic_menu_preferences));
-        listeExperts.add(new Expert("Karim Jlassi", "Réparateur Telecom", 55, "+21620444555",
-                "karim.telecom@sos.tn", 36.8442, 10.2086, false, android.R.drawable.ic_menu_call));
-        listeExperts.add(new Expert("Sami Mejri", "Réparateur machine à café", 35, "+21620555666",
-                "sami.cafe@sos.tn", 36.8625, 10.1956, true, android.R.drawable.ic_menu_edit));
-        listeExperts.add(new Expert("Hichem Dridi", "Climatisation", 70, "+21620666777",
-                "hichem.clim@sos.tn", 36.7535, 10.2214, true, android.R.drawable.ic_menu_compass));
-        listeExperts.add(new Expert("Walid Bouazizi", "Plombier", 60, "+21620777888",
-                "walid.plombier@sos.tn", 36.8300, 10.1700, false, android.R.drawable.ic_menu_manage));
-        listeExperts.add(new Expert("Nabil Chaabane", "Serrurier", 30, "+21620888999",
-                "nabil.serrurier@sos.tn", 36.8010, 10.1790, true, android.R.drawable.ic_lock_lock));
-        listeExperts.add(new Expert("Fares Hammami", "Electricien", 80, "+21620999000",
-                "fares.elec@sos.tn", 36.8520, 10.2300, false, android.R.drawable.ic_menu_preferences));
-        listeExperts.add(new Expert("Bilel Kacem", "Réparateur Telecom", 25, "+21621111222",
-                "bilel.telecom@sos.tn", 36.7800, 10.1950, true, android.R.drawable.ic_menu_call));
-        listeExperts.add(new Expert("Yassine Sassi", "Menuisier", 50, "+21621222333",
-                "yassine.menuisier@sos.tn", 36.8150, 10.1500, false, android.R.drawable.ic_menu_edit));
-        listeExperts.add(new Expert("Anis Mansouri", "Vitrier", 58, "+21621333444",
-                "anis.vitrier@sos.tn", 36.8400, 10.1900, true, android.R.drawable.ic_menu_gallery));
-    }
+    // 3 المحوّل يُنشأ مرة واحدة فقط
+    private ExpertAdapter adapter;
+    private CheckBox cbDisponibles;
+    private ListView listViewExperts;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
-        // 3) تحميل الخبراء عند تشغيل التطبيق
+        // 4 ربط عناصر الواجهة
+        cbDisponibles = findViewById(R.id.cbDisponibles);
+        listViewExperts = findViewById(R.id.listViewExperts);
+
+        // 5 تعبئة 12 خبيراً متنوعاً
         chargerExperts();
+        listeAffichee.addAll(listeExperts);
+
+        // 6 تهيئة المحوّل مرة واحدة وربطه بالقائمة
+        adapter = new ExpertAdapter(this, R.layout.item_expert, listeAffichee);
+        listViewExperts.setAdapter(adapter);
+
+        // 7 تحديث القائمة عند تغيير حالة الفلتر دون إعادة إنشاء المحوّل
+        cbDisponibles.setOnCheckedChangeListener((buttonView, isChecked) -> filtrerExperts(isChecked));
+
+        // 8 فتح صفحة التفاصيل عند النقر على عنصر
+        listViewExperts.setOnItemClickListener((parent, view, position, id) -> {
+            Expert expertSelectionne = listeAffichee.get(position);
+            Intent intent = new Intent(MainActivity.this, DetailActivity.class);
+            intent.putExtra("XX_EXPERT_NOM", expertSelectionne.getNom());
+            intent.putExtra("XX_EXPERT_SPECIALITE", expertSelectionne.getSpecialite());
+            intent.putExtra("XX_EXPERT_TARIF", expertSelectionne.getTarifHoraire());
+            intent.putExtra("XX_EXPERT_TELEPHONE", expertSelectionne.getTelephone());
+            intent.putExtra("XX_EXPERT_EMAIL", expertSelectionne.getEmail());
+            intent.putExtra("XX_EXPERT_LATITUDE", expertSelectionne.getLatitude());
+            intent.putExtra("XX_EXPERT_LONGITUDE", expertSelectionne.getLongitude());
+            intent.putExtra("XX_EXPERT_DISPONIBLE", expertSelectionne.isEstDisponible());
+            intent.putExtra("XX_EXPERT_ICONE", expertSelectionne.getIconeResId());
+            intent.putExtra("XX_POSITION_LISTE", position + 1);
+            intent.putExtra("XX_TAILLE_LISTE", listeAffichee.size());
+            startActivity(intent);
+        });
+    }
+
+    // 9 دالة فلترة الخبراء حسب التوفر
+    private void filtrerExperts(boolean uniquementDisponibles) {
+        listeAffichee.clear();
+        for (Expert expert : listeExperts) {
+            if (!uniquementDisponibles || expert.isEstDisponible()) {
+                listeAffichee.add(expert);
+            }
+        }
+        adapter.notifyDataSetChanged();
+    }
+
+    // 10 تحميل 12 خبيراً في الذاكرة
+    private void chargerExperts() {
+        int ic = android.R.drawable.ic_menu_manage;
+        listeExperts.add(new Expert("Ahmed Ben Salah", "Plombier", 40.0, "+21620111001", "ahmed.plombier@sos.tn", 36.8065, 10.1815, true, ic));
+        listeExperts.add(new Expert("Slim Trabelsi", "Serrurier", 65.0, "+21620111002", "slim.serrurier@sos.tn", 36.8190, 10.1658, false, ic));
+        listeExperts.add(new Expert("Mohamed Gharbi", "Réparateur machine à café", 55.0, "+21620111003", "mohamed.cafe@sos.tn", 36.7948, 10.1790, false, ic));
+        listeExperts.add(new Expert("Karim Jlassi", "Réparateur Telecom", 45.0, "+21620111004", "karim.telecom@sos.tn", 36.8350, 10.2400, true, ic));
+        listeExperts.add(new Expert("Youssef Mansouri", "Électricien", 50.0, "+21620111005", "youssef.elec@sos.tn", 36.8002, 10.1860, true, ic));
+        listeExperts.add(new Expert("Nadia Bouazizi", "Frigoriste", 70.0, "+21620111006", "nadia.clim@sos.tn", 36.8500, 10.1900, false, ic));
+        listeExperts.add(new Expert("Hichem Khelifi", "Plombier", 35.0, "+21620111007", "hichem.plomb@sos.tn", 36.7750, 10.2100, true, ic));
+        listeExperts.add(new Expert("Sonia Mejri", "Serrurier", 60.0, "+21620111008", "sonia.serr@sos.tn", 36.8100, 10.1500, false, ic));
+        listeExperts.add(new Expert("Walid Chaabane", "Réparateur machine à café", 48.0, "+21620111009", "walid.cafe@sos.tn", 36.8280, 10.1720, true, ic));
+        listeExperts.add(new Expert("Amine Ben Amor", "Réparateur Telecom", 52.0, "+21620111010", "amine.tel@sos.tn", 36.7900, 10.1450, true, ic));
+        listeExperts.add(new Expert("Rami Ayari", "Électricien", 80.0, "+21620111011", "rami.elec@sos.tn", 36.8420, 10.2150, false, ic));
+        listeExperts.add(new Expert("Meriem Dridi", "Vitrier", 42.0, "+21620111012", "meriem.vitre@sos.tn", 36.8150, 10.2050, true, ic));
     }
 }
