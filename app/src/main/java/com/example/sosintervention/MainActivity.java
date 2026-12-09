@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 
 // 1 النشاط الرئيسي لعرض قائمة الخبراء والفلترة
+// 0) الشاشة الرئيسية: دليل الخبراء مع فلتر التوفر
+// 1) تستعمل ListView مع ExpertAdapters
 public class MainActivity extends AppCompatActivity {
 
     // 2 قائمة جميع الخبراء والقائمة المعروضة حالياً
