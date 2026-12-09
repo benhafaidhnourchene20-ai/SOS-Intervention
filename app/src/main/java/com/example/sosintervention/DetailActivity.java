@@ -11,6 +11,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 // 1 نشاط عرض بطاقة الخبير وتنفيذ الإجراءات الضمنية الآمنة
+// 0) هذه الشاشة تعرض الملف الكامل للخبير المختار
+// 1) تستقبل البيانات من MainActivity عبر Intent صريح
 public class DetailActivity extends AppCompatActivity {
 
     @Override
